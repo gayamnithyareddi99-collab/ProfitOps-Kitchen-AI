@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProfitOps Kitchen AI | AI-Powered Kitchen Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+:root{
+  --navy:#062B26;--navy-mid:#0A3D34;--navy-deep:#041C18;--navy-card:#0D4A40;
+  --teal:#14E0B4;--teal-dim:#0FBF9A;--teal-glow:rgba(20,224,180,0.18);
+  --amber:#FFB23E;--amber-dim:#E89A1F;
+  --green:#3DDC84;
+  --nav-bg:#062B26;--footer-bg:#041C18;
+  --bg-white:#F2FBF8;--bg-light:#E4F7F1;--bg-section:#D6F2E9;
+  --card-border:rgba(20,224,180,0.18);
+  --text-dark:#06241F;--text-mid:#1B4A40;--text-muted:#3E6D62;--text-light:#6FA294;--white:#FFFFFF;
+  --nav-h:72px;--max-w:1200px;
+  --font:'Plus Jakarta Sans',sans-serif;--display:'Sora',sans-serif;--mono:'IBM Plex Mono',monospace;
+  --ease:cubic-bezier(0.4,0,0.2,1);--ease-out:cubic-bezier(0,0,0.2,1);
+}
+body{font-family:var(--font);color:var(--text-dark);background:var(--bg-white);overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg-light);}::-webkit-scrollbar-thumb{background:var(--teal-dim);border-radius:2px;}
+img{display:block;max-width:100%;}
+
+/* NAV */
+.navbar{position:fixed;top:0;left:0;width:100%;height:var(--nav-h);background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid rgba(20,224,180,0.22);z-index:1000;display:flex;align-items:center;padding:0 clamp(16px,5vw,60px);justify-content:space-between;box-shadow:0 2px 24px rgba(0,0,0,0.5);}
+.nav-logo{font-family:var(--display);font-size:17px;font-weight:800;color:var(--white);display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none;flex-shrink:0;}
+.nav-logo-icon{width:40px;height:40px;background:rgba(20,224,180,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(20,224,180,0.3);border:1px solid rgba(20,224,180,0.4);}
+.nav-logo-icon i{color:#14E0B4;font-size:18px;}
+.nav-logo-text{display:flex;flex-direction:column;line-height:1;}
+.nav-logo-text span{font-size:10px;font-family:var(--mono);font-weight:500;color:rgba(20,224,180,0.85);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.nav-links{display:flex;align-items:center;gap:4px;list-style:none;}
+.nav-links li button{background:none;border:none;color:rgba(255,255,255,0.85);font-size:11px;font-weight:600;padding:8px 13px;border-radius:7px;transition:all .22s var(--ease);cursor:pointer;font-family:var(--mono);letter-spacing:.8px;text-transform:uppercase;position:relative;white-space:nowrap;}
+.nav-links li button:hover{color:#fff;background:rgba(20,224,180,0.12);}
+.nav-links li button.active{color:#14E0B4;background:rgba(20,224,180,0.1);}
+.nav-links li button.active::after{content:'';position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:14px;height:2px;background:var(--teal);border-radius:2px;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.btn-demo-nav{background:linear-gradient(135deg,var(--teal),var(--amber));color:var(--navy);border:none;padding:9px 20px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;transition:all .22s;font-family:var(--mono);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 10px rgba(20,224,180,0.4);}
+.btn-demo-nav:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(20,224,180,0.6);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;background:none;border:none;flex-shrink:0;}
+.hamburger span{width:22px;height:2px;background:#14E0B4;border-radius:2px;transition:.3s;display:block;}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-nav{display:none;position:fixed;top:var(--nav-h);left:0;width:100%;background:var(--navy-deep);padding:12px 20px 20px;flex-direction:column;gap:2px;z-index:999;border-bottom:1px solid rgba(20,224,180,0.2);animation:slideDown .25s var(--ease-out);}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+.mobile-nav.open{display:flex;}
+.mobile-nav button{background:none;border:none;color:rgba(255,255,255,.8);font-size:13px;font-weight:600;padding:13px 12px;border-bottom:1px solid rgba(20,224,180,.12);cursor:pointer;font-family:var(--mono);text-align:left;text-transform:uppercase;letter-spacing:1px;transition:color .2s,background .2s;border-radius:6px;}
+.mobile-nav button:hover{color:#14E0B4;background:rgba(20,224,180,.08);}
+.mobile-nav .mob-cta{margin-top:8px;background:linear-gradient(135deg,var(--teal),var(--amber));color:var(--navy);border:none;padding:13px;border-radius:8px;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:var(--mono);}
+
+/* PAGES */
+.page{display:none;min-height:100vh;padding-top:var(--nav-h);}
+.page.active{display:block;animation:pgIn .35s var(--ease);}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* UTILITY */
+.label-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--amber-dim);margin-bottom:14px;}
+.label-tag::before{content:'';width:20px;height:1px;background:var(--amber);}
+.label-tag-w{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(20,224,180,.95);margin-bottom:14px;}
+.label-tag-w::before{content:'';width:20px;height:1px;background:rgba(20,224,180,.7);}
+.section-h2{font-family:var(--display);font-size:clamp(26px,3.5vw,50px);font-weight:800;line-height:1.1;letter-spacing:-.8px;margin-bottom:10px;}
+.h2-dark{color:var(--text-dark);}
+.h2-white{color:#fff;}
+.divider{width:56px;height:3px;margin:16px 0 28px;border-radius:2px;}
+.div-teal{background:linear-gradient(90deg,var(--teal),transparent);}
+.div-white{background:linear-gradient(90deg,rgba(20,224,180,.85),transparent);}
+.para-d{color:var(--text-mid);line-height:1.85;font-size:16px;}
+.para-w{color:rgba(255,255,255,.85);line-height:1.85;font-size:16px;}
+.container{max-width:var(--max-w);margin:0 auto;padding:0 clamp(16px,4vw,60px);}
+.btn-p{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--teal-dim),var(--navy-mid));color:#fff;padding:13px 28px;border-radius:8px;font-weight:700;font-size:12px;letter-spacing:.8px;text-transform:uppercase;transition:all .25s;font-family:var(--mono);border:none;cursor:pointer;box-shadow:0 4px 16px rgba(15,191,154,.4);}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(20,224,180,.5);}
+.btn-s{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--teal);color:var(--navy);padding:12px 28px;border-radius:8px;font-weight:700;font-size:12px;letter-spacing:.8px;text-transform:uppercase;transition:all .25s;font-family:var(--mono);background:none;cursor:pointer;}
+.btn-s:hover{background:rgba(20,224,180,.1);}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;font-family:var(--mono);}
+.badge-c{background:rgba(20,224,180,.1);color:var(--teal-dim);border:1px solid rgba(20,224,180,.3);}
+.badge-g{background:rgba(255,178,62,.12);color:#B5740E;border:1px solid rgba(255,178,62,.3);}
+.bdot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* HERO */
+.hero{background:linear-gradient(140deg,#E4F7F1 0%,#CDEFE4 40%,#B3E6D4 100%);padding:clamp(60px,10vw,100px) 0 clamp(50px,8vw,80px);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(20,224,180,.14) 0%,transparent 70%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-60px;left:-60px;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,rgba(255,178,62,.1) 0%,transparent 70%);pointer-events:none;}
+.hero-inner{max-width:var(--max-w);margin:0 auto;padding:0 clamp(16px,4vw,60px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,80px);align-items:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(20,224,180,.14);border:1px solid rgba(20,224,180,.4);border-radius:30px;padding:6px 16px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--navy);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:22px;}
+.hero-bdot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+h1{font-family:var(--display);font-size:clamp(32px,5vw,60px);font-weight:800;line-height:1.06;letter-spacing:-1.5px;color:var(--text-dark);margin-bottom:6px;}
+h1 .teal{color:var(--teal-dim);}
+.hero-rule{width:48px;height:3px;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:2px;margin:20px 0;}
+.hero-body{font-size:16px;color:var(--text-mid);line-height:1.8;margin-bottom:28px;max-width:540px;}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;}
+
+/* DASHBOARD CARD */
+.dash-card{background:#fff;border-radius:18px;border:1px solid rgba(20,224,180,.3);padding:24px;box-shadow:0 8px 40px rgba(6,43,38,.16);}
+.dash-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+.dash-lbl{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;}
+.dash-title{font-family:var(--display);font-size:16px;font-weight:700;color:var(--text-dark);}
+.live-wrap{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;font-weight:700;color:var(--teal-dim);letter-spacing:1.5px;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1.5s infinite;}
+.score-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(6,43,38,.07);}
+.s-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;font-weight:700;flex-shrink:0;}
+.si-c{background:rgba(20,224,180,.14);color:var(--teal-dim);}
+.si-g{background:rgba(255,178,62,.12);color:#B5740E;}
+.si-e{background:rgba(13,74,64,.1);color:var(--navy);}
+.score-lbl{flex:1;font-size:12px;color:var(--text-muted);}
+.score-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text-dark);}
+.score-big{display:flex;align-items:center;gap:16px;margin-top:18px;padding:16px;background:linear-gradient(135deg,rgba(20,224,180,.08),rgba(255,178,62,.08));border-radius:12px;border:1px solid rgba(20,224,180,.2);}
+.sb-num{font-family:var(--display);font-size:46px;font-weight:800;color:var(--teal-dim);line-height:1;}
+.sb-info .lbl{font-size:13px;font-weight:700;color:var(--text-dark);}
+.sb-info .sub{font-size:11px;color:var(--text-muted);margin-top:3px;font-family:var(--mono);}
+
+/* DARK SECTION */
+.sec-dark{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-deep) 100%);padding:clamp(60px,8vw,96px) 0;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px;}
+.stat-card{background:rgba(20,224,180,.07);border:1px solid rgba(20,224,180,.22);border-radius:16px;padding:clamp(20px,3vw,30px);text-align:center;transition:transform .25s,border-color .25s;}
+.stat-card:hover{transform:translateY(-4px);border-color:rgba(20,224,180,.55);}
+.stat-num{font-family:var(--display);font-size:clamp(30px,4vw,46px);font-weight:800;color:#14E0B4;margin-bottom:10px;}
+.stat-lbl{font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;}
+
+/* PLATFORM CARDS */
+.sec-light{background:var(--bg-white);padding:clamp(60px,8vw,96px) 0;}
+.sec-alt{background:var(--bg-light);padding:clamp(60px,8vw,96px) 0;}
+.plat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.plat-card{background:#fff;border:1px solid rgba(6,43,38,.12);border-radius:18px;overflow:hidden;transition:border-color .3s,box-shadow .3s,transform .3s;box-shadow:0 2px 12px rgba(6,43,38,.06);}
+.plat-card:hover{border-color:rgba(20,224,180,.5);box-shadow:0 12px 40px rgba(20,224,180,.14);transform:translateY(-3px);}
+.plat-img{width:100%;height:170px;overflow:hidden;background:var(--navy);display:flex;align-items:flex-end;justify-content:flex-start;position:relative;}
+.plat-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+.plat-img i{display:none;}
+.plat-img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,43,38,.05) 0%,rgba(6,43,38,.15) 55%,rgba(4,28,24,.88) 100%);z-index:1;}
+.plat-img .pi-tag{position:absolute;bottom:12px;left:14px;font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#fff;background:rgba(20,224,180,.92);padding:4px 10px;border-radius:6px;z-index:3;font-weight:700;}
+.plat-img .pi-ring,.plat-img .pi-ring2{display:none;}
+.plat-inner{padding:22px;}
+.el-badge{display:inline-block;background:rgba(20,224,180,.12);color:var(--teal-dim);border-radius:6px;padding:3px 10px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;border:1px solid rgba(20,224,180,.25);}
+.plat-card h3{font-family:var(--display);font-size:16px;font-weight:700;color:var(--text-dark);margin-bottom:10px;line-height:1.3;}
+.plat-card p{font-size:13px;color:var(--text-muted);line-height:1.75;}
+.more-txt{display:none;font-size:13px;color:var(--text-muted);line-height:1.75;margin-top:10px;padding-top:10px;border-top:1px solid rgba(6,43,38,.08);}
+.plat-card.open .more-txt{display:block;}
+.expand-btn{margin-top:16px;background:none;border:1px solid rgba(6,43,38,.2);color:var(--teal-dim);padding:7px 18px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--mono);letter-spacing:.8px;text-transform:uppercase;transition:all .2s;}
+.expand-btn:hover{background:rgba(20,224,180,.1);border-color:var(--teal);}
+
+/* WHY CARDS */
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px;}
+.why-card{background:#fff;border:1px solid rgba(6,43,38,.12);border-radius:16px;padding:clamp(20px,3vw,30px);transition:border-color .25s,box-shadow .25s;}
+.why-card:hover{border-color:rgba(20,224,180,.45);box-shadow:0 8px 28px rgba(20,224,180,.12);}
+.why-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,rgba(20,224,180,.14),rgba(255,178,62,.1));display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:20px;color:var(--teal-dim);border:1px solid rgba(20,224,180,.28);}
+.why-card h4{font-family:var(--display);font-size:15px;font-weight:700;color:var(--text-dark);margin-bottom:10px;}
+.why-card p{font-size:13px;color:var(--text-muted);line-height:1.75;}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:44px;}
+.chart-card{background:#fff;border:1px solid rgba(6,43,38,.12);border-radius:18px;padding:24px;box-shadow:0 4px 16px rgba(6,43,38,.06);}
+.chart-card h4{font-family:var(--display);font-size:15px;font-weight:700;color:var(--text-dark);margin-bottom:4px;}
+.chart-card p{font-size:12px;color:var(--text-muted);margin-bottom:20px;font-family:var(--mono);}
+.chart-wrap{height:260px;position:relative;}
+
+/* PROCESS */
+.process-step{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,72px);align-items:center;margin-bottom:clamp(56px,8vw,96px);}
+.process-step:last-child{margin-bottom:0;}
+.step-num{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--teal-dim);margin-bottom:12px;}
+.step-h3{font-family:var(--display);font-size:clamp(22px,2.5vw,30px);font-weight:800;color:var(--text-dark);margin-bottom:16px;line-height:1.2;}
+.step-p{color:var(--text-muted);font-size:15px;line-height:1.8;margin-bottom:18px;}
+.step-img{width:100%;aspect-ratio:16/10;border-radius:16px;border:1px solid rgba(20,224,180,.25);overflow:hidden;box-shadow:0 8px 32px rgba(6,43,38,.14);position:relative;}
+.step-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.step-img::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(6,43,38,.18),rgba(6,43,38,.04));}
+
+/* FAQ */
+.faq-wrap{display:flex;flex-direction:column;gap:12px;margin-top:32px;}
+.faq-item{background:#fff;border:1px solid rgba(6,43,38,.12);border-radius:14px;overflow:hidden;}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;cursor:pointer;gap:16px;}
+.faq-q h4{font-family:var(--display);font-size:15px;font-weight:600;color:var(--text-dark);}
+.faq-icon{font-size:22px;font-weight:300;color:var(--teal-dim);flex-shrink:0;transition:transform .3s;}
+.faq-item.open .faq-icon{transform:rotate(45deg);}
+.faq-body{display:none;padding:0 22px 18px;font-size:14px;color:var(--text-muted);line-height:1.8;border-top:1px solid rgba(6,43,38,.07);}
+.faq-item.open .faq-body{display:block;}
+
+/* PRICING */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px;}
+.price-card{background:#fff;border:1px solid rgba(6,43,38,.12);border-radius:18px;padding:clamp(22px,3vw,36px);position:relative;transition:border-color .25s,box-shadow .25s,transform .25s;box-shadow:0 4px 16px rgba(6,43,38,.06);}
+.price-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(20,224,180,.18);}
+.price-card.featured{border:2px solid var(--teal);box-shadow:0 8px 40px rgba(20,224,180,.25);transform:scale(1.03);}
+.price-card.featured:hover{transform:scale(1.03) translateY(-4px);}
+.feat-lbl{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--teal),var(--amber));color:var(--navy);padding:4px 18px;border-radius:20px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;}
+.price-tier{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal-dim);margin-bottom:8px;}
+.price-title{font-family:var(--display);font-size:20px;font-weight:700;color:var(--text-dark);margin-bottom:12px;}
+.price-amount{font-family:var(--display);font-size:clamp(32px,4vw,46px);font-weight:800;color:var(--navy);line-height:1;}
+.price-amount span{font-size:16px;font-weight:500;color:var(--text-muted);}
+.price-desc{font-size:13px;color:var(--text-muted);margin:12px 0 20px;line-height:1.6;}
+.price-feat{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.price-feat li{font-size:13px;color:var(--text-mid);display:flex;align-items:flex-start;gap:8px;}
+.price-feat li::before{content:'✓';color:var(--teal-dim);font-weight:700;flex-shrink:0;}
+
+/* CONTACT */
+.contact-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-deep) 100%);padding:clamp(60px,8vw,96px) 0;}
+.contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:44px;}
+.contact-form{background:#fff;border-radius:18px;padding:clamp(24px,4vw,40px);box-shadow:0 8px 40px rgba(0,0,0,.15);}
+.form-group{margin-bottom:20px;}
+.form-group label{display:block;font-size:12px;font-weight:700;color:var(--text-dark);margin-bottom:8px;font-family:var(--mono);letter-spacing:.5px;text-transform:uppercase;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 16px;border:1.5px solid rgba(6,43,38,.16);border-radius:10px;font-size:14px;font-family:var(--font);color:var(--text-dark);background:#fff;transition:border-color .2s,box-shadow .2s;outline:none;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,224,180,.12);}
+.form-group textarea{resize:vertical;min-height:120px;}
+.contact-info h3{font-family:var(--display);font-size:22px;font-weight:700;color:#fff;margin-bottom:16px;}
+.contact-info .sub{font-size:15px;color:rgba(255,255,255,.75);line-height:1.7;margin-bottom:28px;}
+.c-detail{display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.1);}
+.c-detail .ic{width:44px;height:44px;background:rgba(20,224,180,.14);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--teal);flex-shrink:0;font-size:18px;}
+.c-detail strong{display:block;font-size:13px;font-weight:700;color:#fff;margin-bottom:2px;}
+.c-detail span{font-size:13px;color:rgba(255,255,255,.65);}
+
+/* COMP TABLE */
+.comp-wrap{overflow-x:auto;margin-top:32px;border-radius:14px;border:1px solid rgba(6,43,38,.1);}
+.comp-table{width:100%;border-collapse:collapse;font-size:13px;}
+.comp-table thead th{background:linear-gradient(135deg,var(--navy),var(--navy-deep));color:#fff;padding:14px 16px;font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase;text-align:left;white-space:nowrap;}
+.comp-table thead th.hi{background:linear-gradient(135deg,var(--teal),var(--amber));color:var(--navy);}
+.comp-table tbody tr:nth-child(even){background:var(--bg-light);}
+.comp-table tbody td{padding:12px 16px;color:var(--text-muted);border-bottom:1px solid rgba(6,43,38,.06);}
+.comp-table tbody td:first-child{font-weight:600;color:var(--text-dark);}
+.comp-table td.hi{background:rgba(20,224,180,.06);}
+.comp-table td.yes{color:#0FA873;font-weight:700;}
+.comp-table td.no{color:var(--text-light);}
+
+.about-hero{background:linear-gradient(140deg,#E4F7F1 0%,#D0EEE3 100%);padding:clamp(60px,8vw,96px) 0 clamp(40px,6vw,60px);}
+
+/* FOOTER */
+footer{background:var(--footer-bg);padding:60px 0 0;}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(20,224,180,.12);}
+.f-brand p{font-size:13px;color:rgba(255,255,255,.6);line-height:1.8;margin-top:14px;max-width:280px;}
+.f-col-title{font-family:var(--display);font-size:13px;font-weight:700;color:#fff;margin-bottom:18px;letter-spacing:.4px;}
+.f-col{display:flex;flex-direction:column;gap:11px;}
+.f-col a{font-size:13px;color:rgba(255,255,255,.6);cursor:pointer;transition:color .2s;text-decoration:none;}
+.f-col a:hover{color:#14E0B4;}
+.footer-bar{display:flex;justify-content:space-between;align-items:center;padding:22px 0;flex-wrap:wrap;gap:10px;}
+.footer-bar p{font-size:12px;color:rgba(255,255,255,.45);}
+.footer-bar p span{color:rgba(20,224,180,.8);font-weight:600;}
+.footer-links{display:flex;gap:20px;}
+.footer-links a{font-size:12px;color:rgba(255,255,255,.45);text-decoration:none;cursor:pointer;}
+.footer-links a:hover{color:#14E0B4;}
+
+@media (max-width:900px){
+  .nav-links,.nav-right .btn-demo-nav{display:none;}
+  .hamburger{display:flex;}
+  .hero-inner{grid-template-columns:1fr;gap:32px;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:16px;}
+  .plat-grid{grid-template-columns:repeat(2,1fr);gap:18px;}
+  .why-grid{grid-template-columns:repeat(2,1fr);gap:16px;}
+  .charts-grid{grid-template-columns:1fr;gap:20px;}
+  .pricing-grid{grid-template-columns:1fr;gap:20px;}
+  .price-card.featured{transform:none;}
+  .contact-wrap{grid-template-columns:1fr;gap:32px;}
+  .process-step{grid-template-columns:1fr;gap:20px;}
+  .process-step>div[style*=order:2]{order:-1!important;}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:28px;}
+  .tw{grid-template-columns:1fr!important;}
+  .container{padding:0 18px;}
+  .sec-dark,.sec-light,.sec-alt,.about-hero,.contact-hero{padding:48px 0;}
+  .hero{padding:48px 0 40px;}
+  h1{font-size:clamp(28px,7vw,40px);}
+  .section-h2{font-size:clamp(22px,5.5vw,32px);}
+  .comp-wrap{margin-left:-18px;margin-right:-18px;border-radius:0;width:calc(100% + 36px);}
+  .comp-table{font-size:12px;}
+  .comp-table thead th,.comp-table tbody td{padding:10px 12px;}
+  .chart-card{padding:16px;}
+  .chart-card h4{font-size:14px;}
+  .chart-card p{font-size:11px;margin-bottom:14px;}
+  .chart-wrap{height:220px;}
+}
+@media (max-width:480px){
+  .chart-wrap{height:200px;}
+  .chart-card{padding:14px;border-radius:14px;}
+}
+@media (max-width:600px){
+  .stats-grid,.plat-grid,.why-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .footer-bar{flex-direction:column;align-items:flex-start;}
+  .dash-card{padding:18px;}
+  .score-big{flex-direction:column;align-items:flex-start;gap:8px;}
+  .sb-num{font-size:36px;}
+}
+
+/* ===== 900px MOBILE-FRIENDLY BUTTONS ===== */
+@media (max-width:900px){
+  .hero-btns{flex-direction:column;align-items:stretch;gap:12px;}
+  .hero-btns .btn-p,.hero-btns .btn-s{width:100%;justify-content:center;padding:14px 22px;}
+  .btn-p{padding:14px 24px;font-size:12.5px;border-radius:10px;width:100%;justify-content:center;}
+  .btn-s{padding:13px 24px;font-size:12.5px;border-radius:10px;width:100%;justify-content:center;}
+  .price-card .btn-p,.price-card .btn-s{width:100%;}
+  .expand-btn{width:100%;text-align:center;padding:10px 18px;font-size:12px;}
+  .btn-demo-nav{width:100%;justify-content:center;padding:13px 20px;}
+  .mob-cta{width:100%;padding:15px;font-size:13px;}
+  .hamburger{padding:10px;}
+  .hamburger span{width:24px;height:2.5px;}
+  .contact-form button[type=submit]{padding:15px;font-size:13px;}
+  .faq-q{padding:16px 18px;}
+  .nav-logo-icon{width:38px;height:38px;}
+}
+@media (max-width:480px){
+  .btn-p,.btn-s,.btn-demo-nav,.mob-cta{padding:14px 18px;font-size:12px;letter-spacing:.5px;}
+  .hero-btns{gap:10px;}
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-text">ProfitOps Kitchen AI<span>Smart Kitchen. Profitable Business.</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><button id="nav-home" class="active" onclick="showPage('home')">Home</button></li>
+    <li><button id="nav-about" onclick="showPage('about')">About</button></li>
+    <li><button id="nav-platform" onclick="showPage('platform')">Platform</button></li>
+    <li><button id="nav-process" onclick="showPage('process')">How It Works</button></li>
+    <li><button id="nav-market" onclick="showPage('market')">Market</button></li>
+    <li><button id="nav-pricing" onclick="showPage('pricing')">Pricing</button></li>
+    <li><button id="nav-faq" onclick="showPage('faq')">FAQ</button></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-demo-nav" onclick="showPage('contact')">Request a Demo</button>
+  </div>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <button onclick="showPage('home');closeMob()">Home</button>
+  <button onclick="showPage('about');closeMob()">About</button>
+  <button onclick="showPage('platform');closeMob()">Platform</button>
+  <button onclick="showPage('process');closeMob()">How It Works</button>
+  <button onclick="showPage('market');closeMob()">Market</button>
+  <button onclick="showPage('pricing');closeMob()">Pricing</button>
+  <button onclick="showPage('faq');closeMob()">FAQ</button>
+  <button class="mob-cta" onclick="showPage('contact');closeMob()">Request a Demo</button>
+</div>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="page active" id="page-home">
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Intelligent Kitchens. <span class="teal">Maximum Profits.</span></h1>
+      <div class="hero-rule"></div>
+      <p class="hero-body">ProfitOps Kitchen AI is an AI-based operational intelligence and margin management platform for the UK foodservice industry. We close the profitability-visibility gap so dark kitchens, takeaways and caterers know exactly which dishes  and which shifts  are truly profitable, in real time.</p>
+      <div class="hero-btns">
+        <button class="btn-p" onclick="showPage('contact')">Request a Demo <i class="fas fa-arrow-right" style="margin-left:6px"></i></button>
+        <button class="btn-s" onclick="showPage('platform')">Explore the Platform</button>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-top">
+        <div><div class="dash-lbl">ProfitOps Dashboard</div><div class="dash-title">Today's Kitchen Snapshot</div></div>
+        <div class="live-wrap"><span class="live-dot"></span> LIVE</div>
+      </div>
+      <div class="score-row"><div class="s-icon si-c"><i class="fas fa-sterling-sign"></i></div><div class="score-lbl">Sales Forecast</div><div class="score-val">£48,750</div></div>
+      <div class="score-row"><div class="s-icon si-g"><i class="fas fa-chart-pie"></i></div><div class="score-lbl">Food Cost %</div><div class="score-val">28.4%</div></div>
+      <div class="score-row"><div class="s-icon si-e"><i class="fas fa-box"></i></div><div class="score-lbl">Cost Savings (Month)</div><div class="score-val">£3,240</div></div>
+      <div class="score-big">
+        <div class="sb-num">£15,850</div>
+        <div class="sb-info"><div class="lbl">Gross Profit This Week</div><div class="sub">↑ 21.7% vs last week</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-dark">
+  <div class="container">
+    <div class="label-tag-w">Impact That Matters</div>
+    <h2 class="section-h2 h2-white">Pilot-Validated Results Across UK Kitchens</h2>
+    <div class="divider div-white"></div>
+    <p class="para-w" style="max-width:760px">In an 8-week pilot across UK dark kitchens and takeaways, the Food-Service Profit Graph and Owner Action Copilot delivered measurable margin gains  not theoretical projections.</p>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">35%+</div><div class="stat-lbl">Increase in gross profit per dish through real-time margin diagnostics</div></div>
+      <div class="stat-card"><div class="stat-num">25%+</div><div class="stat-lbl">Reduction in food cost via predictive prep-volume planning</div></div>
+      <div class="stat-card"><div class="stat-num">40%+</div><div class="stat-lbl">Improvement in operational efficiency across kitchen shifts</div></div>
+      <div class="stat-card"><div class="stat-num">30%+</div><div class="stat-lbl">Reduction in food waste through demand forecasting</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-light">
+  <div class="container">
+    <div class="label-tag">Our Core Capabilities</div>
+    <h2 class="section-h2 h2-dark">One Platform. Every Kitchen Decision.</h2>
+    <div class="divider div-teal"></div>
+    <p class="para-d" style="max-width:760px">ProfitOps Kitchen AI links delivery platforms, POS systems and inventory sheets into one closed-loop operational platform  diagnosing margin drift before it erodes profit, not after.</p>
+    <div class="plat-grid" style="margin-top:36px">
+      <div class="plat-card">
+        <div class="plat-img"><img src="https://images.unsplash.com/photo-1647427017067-8f33ccbae493?fm=jpg&q=60&w=900&auto=format&fit=crop" alt="restaurant point of sale system in use" loading="lazy"><span class="pi-tag">Profit Graph</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-share-nodes"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 01</div><h3>Food-Service Profit Graph</h3><p>Connects dish-level ingredients, packaging costs and labour effort to fingerprint the real margin of every menu item in real time.</p><div class="more-txt">A proprietary graph-modelling engine that links POS, delivery platforms, invoices and rotas into a continuous, self-optimising Profit DNA for independent kitchens  pinpointing the precise profitability profile of every dish, including delivery commission and prep time.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="https://images.unsplash.com/photo-1556742393-d75f468bfcb0?fm=jpg&q=60&w=900&auto=format&fit=crop" alt="kitchen staff working in restaurant kitchen" loading="lazy"><span class="pi-tag">Diagnostics</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-gauge-high"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 02</div><h3>Bottleneck-to-Margin Diagnostic Engine</h3><p>Diagnoses the reasons behind margin erosion  packing delays, labour shortages or delivery spikes  by comparing ideal workflow to live shift data.</p><div class="more-txt">The engine self-calibrates prep-time forecasts based on live shift data, identifying exactly where a kitchen breaks down and providing actionable optimisations before a Friday-night rush turns margin-negative.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="https://images.unsplash.com/photo-1658282513777-deb2e68367c3?fm=jpg&q=60&w=900&auto=format&fit=crop" alt="restaurant staff using tablet" loading="lazy"><span class="pi-tag">AI Copilot</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-robot"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 03</div><h3>Owner Action Copilot</h3><p>Translates raw business intent into structured, multi-step kitchen action plans  no manual data crunching required.</p><div class="more-txt">If an owner needs to solve a Friday-night bottleneck, the Copilot decomposes the problem automatically  producing daily instructions like add one packer at 6:30PM or promote garlic bread bundles, connecting individual tasks directly to financial outcomes.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="https://images.unsplash.com/photo-1658282687028-09f5b0b5b3ad?fm=jpg&q=60&w=900&auto=format&fit=crop" alt="chef at restaurant counter" loading="lazy"><span class="pi-tag">Inventory AI</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-boxes-stacked"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 04</div><h3>Inventory &amp; Demand Forecasting</h3><p>AI predicts demand, sales and costs with advanced models, cutting waste through smart inventory tracking and low-stock alerts.</p><div class="more-txt">Real-time tracking and auto-replenishment reduce over-prepping and under-staffing, directly addressing the operational tax that drains a kitchen's profit potential by up to 30% through manual context-switching.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="https://images.unsplash.com/photo-1658282653150-67e2023a67e3?fm=jpg&q=60&w=900&auto=format&fit=crop" alt="tablet ordering system at restaurant table" loading="lazy"><span class="pi-tag">KIN Network</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-network-wired"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 05</div><h3>Kitchen Intelligence Network (KIN)</h3><p>Federated learning architecture sharing anonymised operational DNA across UK food-service firms without exposing private data.</p><div class="more-txt">Successful high-margin prep patterns in London can improve the workflow strategy of dark kitchens in Manchester  giving every independent operator the regional benchmarking power normally reserved for multinational chains.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="https://images.unsplash.com/photo-1720731438978-e22edb926059?fm=jpg&q=60&w=900&auto=format&fit=crop" alt="restaurant counter with clock" loading="lazy"><span class="pi-tag">Compliance</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-shield-halved"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 06</div><h3>Compliance &amp; Audit-Ready Reporting</h3><p>Enterprise-grade security with cloud scalability, plus automated allergen, waste-tracking and regulatory reporting for FSA standards.</p><div class="more-txt">High-fidelity logs and verifiable digital trails let managers pinpoint stock-handling or allergen-handling risks before they become a problem  giving operators a robust, audit-ready record for inspections and financial audits.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-alt">
+  <div class="container">
+    <div class="label-tag">Why ProfitOps Kitchen AI</div>
+    <h2 class="section-h2 h2-dark">Built Exclusively for UK Food-Service SMEs.</h2>
+    <div class="divider div-teal"></div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon"><i class="fas fa-bolt"></i></div><h4>Predictive, Not Reactive</h4><p>Our models predict margin-negative windows before they damage the P&amp;L, instead of just recording costs after the shift ends.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-flag-checkered"></i></div><h4>UK-Trained Intelligence</h4><p>Models trained on British supplier pricing, UK delivery platform commission rates and regional labour-cost averages  hyper-localised for the British market.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-fingerprint"></i></div><h4>Kitchen Knowledge Equity</h4><p>Capture expert prep workflows as a permanent organisational asset, so margin-protecting logic stays in the business even after staff leave.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-sterling-sign"></i></div><h4>SME-Optimised Pricing</h4><p>Tiered SaaS pricing from just £79/month gives independent kitchens the same ProfitOps intelligence multinational chains rely on.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-diagram-project"></i></div><h4>Platform-Agnostic</h4><p>Sits above Deliveroo, Uber Eats, Just Eat, Square, Lightspeed and Epos Now  no need to replace your existing tech stack.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-leaf"></i></div><h4>Sustainability Impact</h4><p>Cuts food waste by 15-25% per kitchen via predictive prep-planning, reducing carbon footprint from over-production and discarded perishables.</p></div>
+    </div>
+  </div>
+</section>
+</div><!-- /home -->
+
+<!-- ═══════════════ ABOUT ═══════════════ -->
+<div class="page" id="page-about">
+<section class="about-hero">
+  <div class="container">
+    <div class="label-tag">About ProfitOps Kitchen AI</div>
+    <h2 class="section-h2 h2-dark">Turning Fragmented Kitchen Data into Predictive Margin Intelligence.</h2>
+    <div class="divider div-teal"></div>
+    <p class="para-d" style="max-width:800px">ProfitOps Kitchen AI is an AI-based operational intelligence and margin management platform for the UK food-service industry. We solve the profitability-visibility gap  where kitchens process record order volume but fail to extract measurable profit due to hidden delivery commissions, food waste, and labour misallocation.</p>
+  </div>
+</section>
+<section class="sec-light">
+  <div class="container">
+    <div class="label-tag">Vision &amp; Mission</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:32px" class="tw">
+      <div style="background:#fff;border:1px solid rgba(6,43,38,.12);border-radius:18px;padding:32px">
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal-dim);margin-bottom:12px">Mission</div>
+        <h3 style="font-family:var(--display);font-size:22px;font-weight:700;color:var(--text-dark);margin-bottom:16px">Helping UK Food-Service SMEs Standardise Operational Intelligence</h3>
+        <p style="color:var(--text-muted);font-size:14px;line-height:1.8">To help UK food-service SMEs use, standardise and scale their operational intelligence with ProfitOps Kitchen AI  optimising profitability, preventing margin erosion, and protecting proprietary business know-how.</p>
+      </div>
+      <div style="background:#fff;border:1px solid rgba(6,43,38,.12);border-radius:18px;padding:32px">
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal-dim);margin-bottom:12px">Vision</div>
+        <h3 style="font-family:var(--display);font-size:22px;font-weight:700;color:var(--text-dark);margin-bottom:16px">The Global Benchmark for Food-Service Operations Intelligence</h3>
+        <p style="color:var(--text-muted);font-size:14px;line-height:1.8">We aim to be the global benchmark for food-service operations intelligence  a future where independent kitchens unlock full financial transparency, continuous service reliability, and sustainable, data-driven margin management.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec-alt">
+  <div class="container">
+    <div class="label-tag">Core Values</div>
+    <h2 class="section-h2 h2-dark">What Drives ProfitOps Kitchen AI</h2>
+    <div class="divider div-teal"></div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon"><i class="fas fa-lightbulb"></i></div><h4>Innovation</h4><p>Constantly improving our Food-Service Profit Graph and margin-protection algorithms to track delivery platform dynamics and ingredient market shifts.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-magnifying-glass-chart"></i></div><h4>Clarity</h4><p>Forensic operational integrity that distils complex kitchen data into numbers telling the true financial story  no guesswork.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-key"></i></div><h4>Sovereignty</h4><p>Giving independent kitchens the ability to own their kitchen DNA as a proprietary business asset, protecting unique expertise as they grow.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-gauge"></i></div><h4>Efficiency</h4><p>Simplifying the complex and greasing the everyday  reducing waste and maximising profit events across every shift.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-handshake-angle"></i></div><h4>Empowerment</h4><p>Giving independent kitchen owners the strategic operational intelligence multinational chains enjoy, so they scale without bloated management layers.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-seedling"></i></div><h4>ESG Impact</h4><p>Reducing food waste and operational carbon footprint while democratising enterprise-grade margin governance across the UK SME economy.</p></div>
+    </div>
+  </div>
+</section>
+<section class="sec-light">
+  <div class="container">
+    <div class="label-tag">Founder Fit</div>
+    <h2 class="section-h2 h2-dark">Meet the Founder</h2>
+    <div class="divider div-teal"></div>
+    <div style="background:#fff;border:1px solid rgba(6,43,38,.12);border-radius:18px;padding:clamp(20px,3vw,36px)">
+      <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--teal-dim),var(--navy));display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:24px;font-weight:800;color:#fff;margin-bottom:16px">HV</div>
+      <h3 style="font-family:var(--display);font-size:22px;font-weight:700;color:var(--text-dark);margin-bottom:4px">Hemangee Vaishnav</h3>
+      <div style="font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal-dim);margin-bottom:16px">Founder &amp; CEO · ProfitOps Kitchen AI</div>
+      <p style="font-size:14px;color:var(--text-muted);line-height:1.8;max-width:800px">Hemangee Vaishnav has a strong operational background in hospitality, retail and service management, alongside academic grounding in global human resource management and commerce. Her career moved from high-intensity duty management  at Subway and William Hill  where rapid decision-making and resource allocation were critical, to developing AI-powered operational tools. This gives her direct insight into the profitability-visibility gap and the disjointed, reactive workflows that currently plague UK food-service SMEs. She is responsible for the system architecture of the browser-based SaaS platform, ensuring the Bottleneck-to-Margin Diagnostic Engine and Owner Action Copilot solve real operational problems  not theoretical AI concepts.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+        <span style="background:rgba(20,224,180,.1);border:1px solid rgba(20,224,180,.25);border-radius:20px;padding:4px 12px;font-family:var(--mono);font-size:10px;color:var(--teal-dim)">MSc Global HR Management</span>
+        <span style="background:rgba(20,224,180,.1);border:1px solid rgba(20,224,180,.25);border-radius:20px;padding:4px 12px;font-family:var(--mono);font-size:10px;color:var(--teal-dim)">B.Com Commerce</span>
+        <span style="background:rgba(20,224,180,.1);border:1px solid rgba(20,224,180,.25);border-radius:20px;padding:4px 12px;font-family:var(--mono);font-size:10px;color:var(--teal-dim)">Hospitality Operations</span>
+        <span style="background:rgba(20,224,180,.1);border:1px solid rgba(20,224,180,.25);border-radius:20px;padding:4px 12px;font-family:var(--mono);font-size:10px;color:var(--teal-dim)">Duty Management</span>
+        <span style="background:rgba(20,224,180,.1);border:1px solid rgba(20,224,180,.25);border-radius:20px;padding:4px 12px;font-family:var(--mono);font-size:10px;color:var(--teal-dim)">POS &amp; Inventory Systems</span>
+        <span style="background:rgba(20,224,180,.1);border:1px solid rgba(20,224,180,.25);border-radius:20px;padding:4px 12px;font-family:var(--mono);font-size:10px;color:var(--teal-dim)">Platform Architecture</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:32px" class="tw">
+      <div style="background:linear-gradient(135deg,var(--navy),var(--navy-deep));border-radius:18px;padding:32px;color:#fff">
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(20,224,180,.85);margin-bottom:12px">Exceptional Founder-Market Fit</div>
+        <h3 style="font-family:var(--display);font-size:19px;font-weight:700;margin-bottom:14px">Built by Someone Who Has Run the Floor</h3>
+        <p style="font-size:14px;color:rgba(255,255,255,.8);line-height:1.8">Hemangee spent years managing daily operational workflows in high-pressure retail and hospitality environments. Unlike founders who view AI as a theoretical concept, she understands the high-velocity system of kitchen teams  ensuring the platform's solution is practical, governed, and directly tied to SME P&amp;L goals. CTO Mayur Duduka brings deep cloud, Kubernetes and CI/CD expertise to ensure the platform is secure, scalable and future-proof.</p>
+      </div>
+      <div style="background:#fff;border:1px solid rgba(6,43,38,.12);border-radius:18px;padding:32px">
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal-dim);margin-bottom:14px">Validated Pilot Achievements</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-mid)"><span style="color:var(--teal-dim);font-size:18px">✓</span> 81% of 182 UK operators highly impressed with dish-level profit diagnostics</div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-mid)"><span style="color:var(--teal-dim);font-size:18px">✓</span> 15% average contribution-margin increase across an 8-week pilot</div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-mid)"><span style="color:var(--teal-dim);font-size:18px">✓</span> 22% reduction in daily ingredient waste across 1,200 tested shifts</div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-mid)"><span style="color:var(--teal-dim);font-size:18px">✓</span> New staff reach workflow proficiency in 14 days vs. 45-day historical average</div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-mid)"><span style="color:var(--teal-dim);font-size:18px">✓</span> 91.2% of respondents rate automated margin tracking valuable or extremely valuable</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div><!-- /about -->
+
+<!-- ═══════════════ PLATFORM ═══════════════ -->
+<div class="page" id="page-platform">
+<section class="sec-dark">
+  <div class="container">
+    <div class="label-tag-w">The Full Platform</div>
+    <h2 class="section-h2 h2-white">The AI-Powered Kitchen Intelligence Engine</h2>
+    <div class="divider div-white"></div>
+    <p class="para-w" style="max-width:760px">A unified, closed-loop operational platform that converts fragmented POS, delivery-platform and inventory data into tangible financial assets. ProfitOps Kitchen AI transforms kitchen data from a variable expense into a precise driver of operational efficiency.</p>
+  </div>
+</section>
+<section class="sec-light">
+  <div class="container">
+    <div class="plat-grid">
+      <div class="plat-card">
+        <div class="plat-img"><img src="h1.jpg" alt="restaurant point of sale system in use" loading="lazy"><span class="pi-tag">Profit Graph</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-share-nodes"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 01</div><h3>Food-Service Profit Graph</h3><p>Leverages proprietary graph modelling to connect dish-level ingredients, packaging costs and labour effort, fingerprinting the real margin of every menu item in real time.</p><div class="more-txt">If a dark kitchen manager builds an effective lasagna prep workflow, ProfitOps Kitchen AI fingerprints that logic so the entire team can reproduce the same high-margin results instantly  eliminating the margin loss of inconsistent prep across shifts and staff.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="h2.jpg" alt="kitchen staff working in restaurant kitchen" loading="lazy"><span class="pi-tag">Diagnostics</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-gauge-high"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 02</div><h3>Bottleneck-to-Margin Diagnostic Engine</h3><p>Diagnoses margin erosion causes  packing delays, labour shortages, delivery spikes  by comparing idealised workflow against how the shift actually played out.</p><div class="more-txt">The system identifies precisely where a kitchen breaks down and provides actionable optimisations, letting UK food businesses ramp up delivery operations without the manual checking and spreadsheet bottleneck that currently stifles profitability.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="h3.jpg" alt="restaurant staff using tablet" loading="lazy"><span class="pi-tag">Intent Engine</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-robot"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 03</div><h3>Intent-to-Operational Instruction Engine</h3><p>Translates unstructured business requests into real-time kitchen actions  decomposing problems into a structured, multi-step action plan automatically.</p><div class="more-txt">When an owner needs to solve a Friday-night bottleneck, the platform deconstructs the problem without manual data crunching, working with the diagnostic engine to identify exactly where the breakdown is occurring.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="h4.jpg" alt="tablet ordering system at restaurant table" loading="lazy"><span class="pi-tag">Simulation</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-clock"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 04</div><h3>Time-Window Profitability Simulation</h3><p>Simulates profitability under specific operating conditions  Friday-night rush vs. Tuesday afternoon  to determine the best pricing and promotion strategy.</p><div class="more-txt">This capability lets operators test menu pricing and promotion strategy scenarios before implementation, removing guesswork from peak-window decision making.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="h5.jpg" alt="tablet ordering system at restaurant table" loading="lazy"><span class="pi-tag">KIN Network</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-network-wired"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 05</div><h3>Kitchen Intelligence Network (KIN)</h3><p>A federated learning architecture enabling anonymised operational DNA benchmarking across thousands of UK food-service firms.</p><div class="more-txt">Cuisine-specific anonymised benchmarks let kitchens compare their ProfitOps efficiency to regional industry standards  without revealing private financial data to competitors.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-img"><img src="h6.jpg" alt="chef at restaurant counter" loading="lazy"><span class="pi-tag">Integrations</span><div class="pi-ring2"></div><div class="pi-ring"></div><i class="fas fa-plug"></i></div>
+        <div class="plat-inner"><div class="el-badge">Module 06</div><h3>Unified Kitchen Integration Suite</h3><p>Plug-and-play API platform built on dominant UK food-tech tools  Deliveroo, Uber Eats, Just Eat, Square, Lightspeed, Epos Now.</p><div class="more-txt">Platform-agnostic integration means kitchens aren't tied to a single provider as the tech ecosystem evolves, reducing onboarding time from weeks to hours once the configuration template is standardised.</div><button class="expand-btn" onclick="toggleCard(this)">Learn More</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec-alt">
+  <div class="container">
+    <div class="label-tag">Why ProfitOps Kitchen AI</div>
+    <h2 class="section-h2 h2-dark">Built for Every Kitchen Type.</h2>
+    <div class="divider div-teal"></div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon"><i class="fas fa-store"></i></div><h4>Restaurants</h4><p>Dish-level margin tracking and prep planning for independent restaurants competing against data-backed chains.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-cloud"></i></div><h4>Cloud Kitchens</h4><p>High-volume operators eliminating margin drift and matching prep volumes to delivery-platform demand automatically.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-mug-saucer"></i></div><h4>QSR &amp; Cafés</h4><p>Fast-turnaround margin governance for quick-service formats under heavy commission and labour pressure.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-utensils"></i></div><h4>Food Chains</h4><p>Multi-site consistency with chain-level intelligence at SME-affordable pricing across all locations.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-truck"></i></div><h4>Catering Services</h4><p>Founder-led catering and food-to-go businesses cloning their Workflow DNA to scale teams without losing margin control.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-cake-candles"></i></div><h4>Bakeries &amp; More</h4><p>Predictive demand forecasting and waste reduction for perishable-heavy, prep-intensive food businesses.</p></div>
+    </div>
+  </div>
+</section>
+</div><!-- /platform -->
+
+<!-- ═══════════════ PROCESS / HOW IT WORKS ═══════════════ -->
+<div class="page" id="page-process">
+<section class="sec-light" style="padding-top:clamp(60px,8vw,96px)">
+  <div class="container">
+    <div class="label-tag">How It Works</div>
+    <h2 class="section-h2 h2-dark">From Reactive Guessing to Predictive Profit Management</h2>
+    <div class="divider div-teal"></div>
+    <div style="margin-top:50px">
+      <div class="process-step">
+        <div>
+          <div class="step-num">Phase 01 · Year 1</div>
+          <h3 class="step-h3">UK Soft Launch &amp; Product Validation</h3>
+          <p class="step-p">A London-focused pilot programme trains the first machine-learning models on UK-specific operational data  local supplier pricing, delivery platform commission rates and regional labour cost averages. Each pilot kitchen builds a unique ProfitOps Fingerprint based on menu complexity, prep-time labour and delivery profitability.</p>
+          <p class="step-p">Founder Hemangee Vaishnav leads paid pilots in 5-10 London kitchens, integrating manual kitchen logs and POS data into a rule-assisted pipeline that independent operators can adopt quickly.</p>
+        </div>
+        <div class="step-img"><img src="https://images.unsplash.com/photo-1758873268745-dd2cf0d677b5?fm=jpg&q=60&w=900&auto=format&fit=crop" alt="founding team validating the pilot programme" loading="lazy"></div>
+      </div>
+      <div class="process-step">
+        <div class="step-img" style="order:2"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?fm=jpg&q=60&w=900&auto=format&fit=crop" alt="growth analytics dashboard on laptop" loading="lazy"></div>
+        <div style="order:1">
+          <div class="step-num">Phase 02 · Year 2</div>
+          <h3 class="step-h3">UK Full Launch &amp; Model Adjustment</h3>
+          <p class="step-p">The Bottleneck-to-Margin Diagnostic Engine scales to 50-100 kitchens across Manchester, Birmingham, Bristol and Leeds, with plug-and-play connectivity to Square, Lightspeed, Deliveroo and Uber Eats.</p>
+          <p class="step-p">Outcome-Learning Memory maps negative events  refunds, cold-food complaints  back to the original prep-volume and staffing decisions that caused them, creating a single source of truth for the operator.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div>
+          <div class="step-num">Phase 03 · Year 3+</div>
+          <h3 class="step-h3">Scale, Network Effects &amp; International Expansion</h3>
+          <p class="step-p">The Kitchen Intelligence Network (KIN) goes live, sharing anonymised ProfitOps benchmarks across UK food-service firms by cuisine type, kitchen size and regional performance  without revealing private financial data.</p>
+          <p class="step-p">The business expands into all UK regions and launches EU pilots in Berlin, Paris and Amsterdam, scaling toward 500+ kitchens globally through cloud-native, modular architecture with no proportional rise in overhead.</p>
+        </div>
+        <div class="step-img"><img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?fm=jpg&q=60&w=900&auto=format&fit=crop" alt="city skyline representing international expansion" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec-alt">
+  <div class="container">
+    <div class="label-tag">Pilot Programme Results</div>
+    <h2 class="section-h2 h2-dark">Proven in an 8-Week Real-World Pilot</h2>
+    <div class="divider div-teal"></div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon"><i class="fas fa-arrow-trend-up"></i></div><h4>+15% Contribution Margin</h4><p>Automated profit modelling increased average dish-level contribution margin for participating kitchens.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-trash-can"></i></div><h4>-22% Daily Waste</h4><p>Forensics-based prep calibration improved prep-planning accuracy across 1,200 tested shifts.</p></div>
+      <div class="why-card"><div class="why-icon"><i class="fas fa-graduation-cap"></i></div><h4>14-Day Proficiency</h4><p>New kitchen staff hit workflow proficiency in 14 days vs. a historical mean of 45 days.</p></div>
+    </div>
+  </div>
+</section>
+</div><!-- /process -->
+
+<!-- ═══════════════ MARKET ═══════════════ -->
+<div class="page" id="page-market">
+<section class="sec-dark">
+  <div class="container">
+    <div class="label-tag-w">Market Analysis</div>
+    <h2 class="section-h2 h2-white">A £14.8 Billion UK Delivery Market by 2026</h2>
+    <div class="divider div-white"></div>
+    <p class="para-w" style="max-width:760px">The UK foodservice market is forecast to reach ~$147 billion by 2031 at a ~6% CAGR, with 176,000+ hospitality businesses competing on razor-thin, commission-squeezed margins.</p>
+  </div>
+</section>
+<section class="sec-light">
+  <div class="container">
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h4>Top Kitchen Pain Points (% of Operators)</h4>
+        <p>Survey of 182 UK food-service SMEs</p>
+        <div class="chart-wrap"><canvas id="chartSector"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h4>Feature Demand Among Operators</h4>
+        <p>Valuable / Extremely Valuable Ratings</p>
+        <div class="chart-wrap"><canvas id="chartRootCause"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h4>ProfitOps Kitchen AI vs. Competitors</h4>
+        <p>Capability Comparison (0-5 Scale)</p>
+        <div class="chart-wrap"><canvas id="chartRadar"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h4>UK Foodservice Delivery Market Growth</h4>
+        <p>£ Billions, 2022-2029 (Projected)</p>
+        <div class="chart-wrap"><canvas id="chartGrowth"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec-alt">
+  <div class="container">
+    <div class="label-tag">Competitor Analysis</div>
+    <h2 class="section-h2 h2-dark">Comparison Table  Key Competitors vs ProfitOps Kitchen AI</h2>
+    <div class="divider div-teal"></div>
+    <div class="comp-wrap">
+      <table class="comp-table">
+        <thead><tr><th>Capability</th><th>POS Systems (Toast, Square)</th><th>Inventory Tools (MarketMan)</th><th>Restaurant BI (Oracle, Avero)</th><th class="hi">ProfitOps Kitchen AI</th></tr></thead>
+        <tbody>
+          <tr><td>Dish-level margin diagnostics</td><td class="no">✗</td><td class="no">✗</td><td class="no">Limited</td><td class="hi yes">✓</td></tr>
+          <tr><td>Bottleneck-to-margin forensics</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="hi yes">✓</td></tr>
+          <tr><td>Predictive (pre-loss) alerts</td><td class="no">✗</td><td class="no">✗</td><td class="no">Reactive only</td><td class="hi yes">✓</td></tr>
+          <tr><td>SME-affordable pricing</td><td class="no">Variable</td><td class="no">Variable</td><td class="no">✗ Enterprise-only</td><td class="hi yes">✓</td></tr>
+          <tr><td>UK-trained delivery commission data</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="hi yes">✓</td></tr>
+          <tr><td>Federated regional benchmarking (KIN)</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="hi yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</div><!-- /market -->
+
+<!-- ═══════════════ PRICING ═══════════════ -->
+<div class="page" id="page-pricing">
+<section class="sec-light" style="padding-top:clamp(60px,8vw,96px)">
+  <div class="container">
+    <div class="label-tag">Pricing</div>
+    <h2 class="section-h2 h2-dark">Plans That Scale With Your Kitchen</h2>
+    <div class="divider div-teal"></div>
+    <p class="para-d" style="max-width:760px">From single-site profit tracking to multi-site enterprise governance  pricing built for the UK food-service SME economy.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-tier">Logic Core</div>
+        <div class="price-title">Essential SaaS</div>
+        <div class="price-amount">£79<span>/mo</span></div>
+        <p class="price-desc">Core dashboard, dish-level profit tracking and daily action alerts for single-site kitchens.</p>
+        <ul class="price-feat">
+          <li>Food-Service Profit Graph (core)</li>
+          <li>Dish-level profit tracking</li>
+          <li>Daily action alerts</li>
+          <li>Single-site dashboard</li>
+        </ul>
+        <button class="btn-s" style="width:100%;justify-content:center" onclick="showPage('contact')">Get Started</button>
+      </div>
+      <div class="price-card featured">
+        <div class="feat-lbl">Most Popular</div>
+        <div class="price-tier">DNA Architect</div>
+        <div class="price-title">Pro &amp; Scale</div>
+        <div class="price-amount">£225<span>/mo</span></div>
+        <p class="price-desc">Advanced demand forecasting, prep planning, bottleneck detection and multi-channel view for busy takeaways and dark kitchens.</p>
+        <ul class="price-feat">
+          <li>Everything in Essential</li>
+          <li>Bottleneck-to-Margin Diagnostic Engine</li>
+          <li>Owner Action Copilot</li>
+          <li>Multi-channel delivery view</li>
+          <li>Predictive prep-volume planning</li>
+        </ul>
+        <button class="btn-p" style="width:100%;justify-content:center" onclick="showPage('contact')">Get Started</button>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">Profit Sovereign</div>
+        <div class="price-title">Multi-Site &amp; Partner</div>
+        <div class="price-amount">£499<span>+/mo</span></div>
+        <p class="price-desc">Enterprise-grade access for restaurant groups, plus professional licenses for accountants and consultants.</p>
+        <ul class="price-feat">
+          <li>Everything in Pro &amp; Scale</li>
+          <li>Kitchen Intelligence Network (KIN) access</li>
+          <li>Multi-site benchmarking</li>
+          <li>Compliance &amp; audit-ready reporting</li>
+          <li>Dedicated success management</li>
+        </ul>
+        <button class="btn-s" style="width:100%;justify-content:center" onclick="showPage('contact')">Talk to Sales</button>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:32px;font-size:13px;color:var(--text-muted)">Setup &amp; API Integration from £300 one-time · Diagnostic Health Audit from £500</p>
+  </div>
+</section>
+</div><!-- /pricing -->
+
+<!-- ═══════════════ FAQ ═══════════════ -->
+<div class="page" id="page-faq">
+<section class="sec-light" style="padding-top:clamp(60px,8vw,96px)">
+  <div class="container">
+    <div class="label-tag">FAQ</div>
+    <h2 class="section-h2 h2-dark">Frequently Asked Questions</h2>
+    <div class="divider div-teal"></div>
+    <div class="faq-wrap">
+      <div class="faq-item open">
+        <div class="faq-q" onclick="toggleFAQ(this.parentElement)"><h4>What exactly is the profitability-visibility gap?</h4><span class="faq-icon">+</span></div>
+        <div class="faq-body">It's the gap between high order volume and actual bottom-line margin. Over 70% of UK operators can't determine the true contribution margin of a single dish in real time, because delivery commissions, food waste and labour misallocation are hidden across disconnected POS, rota and delivery dashboards.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFAQ(this.parentElement)"><h4>Do I need to replace my existing POS or delivery platforms?</h4><span class="faq-icon">+</span></div>
+        <div class="faq-body">No. ProfitOps Kitchen AI is platform-agnostic, sitting above your existing stack  Deliveroo, Uber Eats, Just Eat, Square, Lightspeed, Epos Now  so you keep your current tools while gaining chain-level intelligence.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFAQ(this.parentElement)"><h4>How is this different from POS reporting or inventory software?</h4><span class="faq-icon">+</span></div>
+        <div class="faq-body">POS systems are systems of record; inventory tools see only the fridge. ProfitOps Kitchen AI is the only solution that diagnoses why a shift was unprofitable and prescribes what to do next  in the middle of a Friday-night rush, not in a monthly report.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFAQ(this.parentElement)"><h4>What results have pilot kitchens seen?</h4><span class="faq-icon">+</span></div>
+        <div class="faq-body">An 8-week pilot across 5 UK kitchens showed a 15% average contribution-margin increase, 22% reduction in daily ingredient waste, and new staff reaching workflow proficiency in 14 days vs. a historical 45-day average.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFAQ(this.parentElement)"><h4>Is the platform compliant with UK food safety and data regulations?</h4><span class="faq-icon">+</span></div>
+        <div class="faq-body">Yes. The platform is built around FSA allergen and waste-reporting standards, the DSIT pro-innovation AI framework, and ICO guidance on UK GDPR, with secure data nodes and audit-ready forensic logs.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFAQ(this.parentElement)"><h4>How long does onboarding take?</h4><span class="faq-icon">+</span></div>
+        <div class="faq-body">Once your first POS/delivery integration is stabilised, the configuration template is standardised  reducing onboarding time for subsequent connections from weeks to hours.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</div><!-- /faq -->
+
+<!-- ═══════════════ CONTACT ═══════════════ -->
+<div class="page" id="page-contact">
+<section class="contact-hero">
+  <div class="container">
+    <div class="label-tag-w">Get In Touch</div>
+    <h2 class="section-h2 h2-white">Request a Demo of ProfitOps Kitchen AI</h2>
+    <div class="divider div-white"></div>
+    <div class="contact-wrap">
+      <form class="contact-form" onsubmit="handleSubmit(event)">
+        <div class="form-group"><label>Full Name</label><input type="text" required placeholder="Your name"></div>
+        <div class="form-group"><label>Business Email</label><input type="email" required placeholder="you@kitchen.co.uk"></div>
+        <div class="form-group"><label>Kitchen / Business Type</label>
+          <select>
+            <option>Dark Kitchen / Cloud Kitchen</option>
+            <option>Independent Takeaway</option>
+            <option>Small Restaurant Group</option>
+            <option>Catering / Food-to-Go</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Message</label><textarea placeholder="Tell us about your kitchen and what you'd like to see in a demo"></textarea></div>
+        <button class="btn-p" type="submit" style="width:100%;justify-content:center">Send Demo Request <i class="fas fa-arrow-right" style="margin-left:6px"></i></button>
+      </form>
+      <div class="contact-info">
+        <h3>Let's Protect Your Margins</h3>
+        <p class="sub">Whether you're running a single dark kitchen or a multi-site delivery brand, our team will walk you through how ProfitOps Kitchen AI fits your operation.</p>
+        <div class="c-detail"><div class="ic"><i class="fas fa-envelope"></i></div><div><strong>Email</strong><span>hello@profitopskitchenai.com</span></div></div>
+        <div class="c-detail"><div class="ic"><i class="fas fa-location-dot"></i></div><div><strong>Location</strong><span>London, United Kingdom</span></div></div>
+        <div class="c-detail"><div class="ic"><i class="fas fa-user"></i></div><div><strong>Founder</strong><span>Hemangee Vaishnav</span></div></div>
+        <div class="c-detail"><div class="ic"><i class="fas fa-shield-halved"></i></div><div><strong>Compliance</strong><span>UK GDPR · FSA-Aligned · ICO Guidance</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div><!-- /contact -->
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="f-brand">
+        <a class="nav-logo" onclick="showPage('home')">
+                <div class="nav-logo-text">ProfitOps Kitchen AI</div>
+        </a>
+        <p>AI-powered kitchen intelligence platform helping UK restaurants, cloud kitchens and food businesses increase profitability, reduce waste and make real-time, data-driven decisions.</p>
+      </div>
+      <div>
+        <div class="f-col-title">Platform</div>
+        <div class="f-col">
+          <a onclick="showPage('platform')">Food-Service Profit Graph</a>
+          <a onclick="showPage('platform')">Bottleneck-to-Margin Engine</a>
+          <a onclick="showPage('platform')">Owner Action Copilot</a>
+          <a onclick="showPage('platform')">Kitchen Intelligence Network</a>
+          <a onclick="showPage('platform')">Inventory &amp; Demand Forecasting</a>
+          <a onclick="showPage('platform')">Compliance Reporting</a>
+        </div>
+      </div>
+      <div>
+        <div class="f-col-title">Company</div>
+        <div class="f-col">
+          <a onclick="showPage('about')">About ProfitOps Kitchen AI</a>
+          <a onclick="showPage('about')">Hemangee Vaishnav · Founder</a>
+          <a onclick="showPage('process')">How It Works</a>
+          <a onclick="showPage('faq')">FAQ</a>
+          <a onclick="showPage('market')">Market Analysis</a>
+          <a onclick="showPage('contact')">Request a Demo</a>
+        </div>
+      </div>
+      <div>
+        <div class="f-col-title">Solutions</div>
+        <div class="f-col">
+          <a onclick="showPage('platform')">Dark Kitchens &amp; Cloud Kitchens</a>
+          <a onclick="showPage('platform')">Independent Takeaways</a>
+          <a onclick="showPage('platform')">QSR &amp; Cafés</a>
+          <a onclick="showPage('platform')">Catering Services</a>
+          <a onclick="showPage('pricing')">Essential SaaS · £79/mo</a>
+          <a onclick="showPage('pricing')">Pro &amp; Scale · £225/mo</a>
+          <a onclick="showPage('pricing')">Multi-Site &amp; Partner · £499+/mo</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <p>© 2026 <span>ProfitOps Kitchen AI</span> · London, UK · UK GDPR Compliant · profitopskitchenai.com · Founded by Hemangee Vaishnav</p>
+      <div class="footer-links">
+        <a onclick="showPage('contact')">Privacy Policy</a>
+        <a onclick="showPage('contact')">Terms of Service</a>
+        <a onclick="showPage('contact')">FSA Compliance</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function showPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById('page-'+n);
+  if(pg)pg.classList.add('active');
+  const bt=document.getElementById('nav-'+n);
+  if(bt)bt.classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  if(n==='market'&&!window._charts){initCharts();window._charts=true;}
+}
+function toggleCard(btn){
+  const c=btn.closest('.plat-card');
+  c.classList.toggle('open');
+  btn.innerHTML=c.classList.contains('open')?'Show Less':'Learn More';
+}
+function toggleFAQ(el){el.classList.toggle('open');}
+function closeMob(){
+  document.getElementById('mobileNav').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+document.getElementById('hamburger').addEventListener('click',function(){
+  this.classList.toggle('open');
+  document.getElementById('mobileNav').classList.toggle('open');
+});
+function handleSubmit(e){
+  e.preventDefault();
+  const b=e.target.querySelector('button[type=submit]');
+  b.innerHTML='<i class="fas fa-check"></i> Demo Request Sent!';
+  b.style.background='linear-gradient(135deg,#3DDC84,#0FBF9A)';
+  b.disabled=true;
+  setTimeout(()=>{b.innerHTML='Send Demo Request <i class="fas fa-arrow-right" style="margin-left:6px"></i>';b.style.background='';b.disabled=false;e.target.reset();},3500);
+}
+const T='rgba(20,224,180,.85)',T2='rgba(20,224,180,.4)',A='rgba(255,178,62,.85)',A2='rgba(255,178,62,.45)',G='rgba(61,220,132,.8)',GR='rgba(6,43,38,.06)',MT='rgba(27,74,64,.85)';
+Chart.defaults.font.family='IBM Plex Mono, monospace';Chart.defaults.font.size=11;Chart.defaults.color=MT;
+function initCharts(){
+  new Chart(document.getElementById('chartSector'),{type:'bar',data:{labels:['Delivery Commission Impact','Lack of Prep Workflows','Staff Turnover','Food Waste','Poor Dish Profitability'],datasets:[{label:'% of Operators',data:[28,27.5,17.6,26,20],backgroundColor:[T,A,T2,G,A2],borderRadius:6,barPercentage:.6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxRotation:55,minRotation:0,autoSkip:false,font:{size:window.innerWidth<480?8:9}}},y:{grid:{color:GR},ticks:{callback:v=>v+'%'}}}}});
+  new Chart(document.getElementById('chartRootCause'),{type:'doughnut',data:{labels:['Automated Margin Tracking (91.2%)','Predictive Prep Planning (89.9%)','Bottleneck Alerts (83%)','Onboarding Ease (85.2%)','Pilot Interest (87.3%)'],datasets:[{data:[91.2,89.9,83,85.2,87.3],backgroundColor:[T,A,G,T2,A2],borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:8,font:{size:9}}}}}});
+  new Chart(document.getElementById('chartRadar'),{type:'radar',data:{labels:['Dish-Level Margin','Bottleneck Diagnostics','Predictive Alerts','UK Delivery Data','Federated KIN','SME Pricing'],datasets:[{label:'ProfitOps Kitchen AI',data:[5,5,5,5,5,5],backgroundColor:'rgba(20,224,180,.1)',borderColor:T,borderWidth:2,pointBackgroundColor:T},{label:'POS Systems',data:[2,1,1,1,1,2],backgroundColor:'rgba(255,178,62,.05)',borderColor:A2,borderWidth:1.5,pointBackgroundColor:A2},{label:'Inventory Tools',data:[1,1,1,1,1,2],backgroundColor:'rgba(6,43,38,.04)',borderColor:'rgba(6,43,38,.4)',borderWidth:1.5,pointBackgroundColor:'rgba(6,43,38,.4)'},{label:'Restaurant BI',data:[2,1,1,1,1,1],backgroundColor:'rgba(61,220,132,.05)',borderColor:'rgba(61,220,132,.5)',borderWidth:1.5,pointBackgroundColor:'rgba(61,220,132,.5)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:10,font:{size:9}}}},scales:{r:{grid:{color:GR},pointLabels:{font:{size:10}},ticks:{display:false},min:0,max:5}}}});
+  new Chart(document.getElementById('chartGrowth'),{type:'bar',data:{labels:['2022','2023','2024','2025','2026','2027','2029'],datasets:[{label:'UK Delivery Market (£B)',data:[10.5,11.8,13,14,14.8,16,18.5],backgroundColor:A,borderRadius:5,barPercentage:.55},{type:'line',label:'Foodservice CAGR %',data:[null,5,5.5,6,6,6,6],borderColor:T,borderWidth:2,yAxisID:'y2',tension:.4,pointBackgroundColor:T,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:8,font:{size:window.innerWidth<480?8:10}}}},scales:{x:{grid:{color:GR},ticks:{font:{size:window.innerWidth<480?8:10}}},y:{grid:{color:GR},ticks:{callback:v=>'£'+v+'B',font:{size:window.innerWidth<480?8:10}}},y2:{position:'right',grid:{display:false},ticks:{callback:v=>v+'%',font:{size:window.innerWidth<480?8:10}}}}}});
+}
+</script>
+</body>
+</html>
